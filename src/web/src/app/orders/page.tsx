@@ -163,8 +163,11 @@ function OrderCard({ order: o, lang }: { order: Order; lang: string }) {
       <p className="text-sm text-stone-600">{o.deliveryAddress}</p>
       <ul className="mt-2 text-sm">
         {o.items.map((i) => (
-          <li key={i.itemId}>
+          // A group order can hold the same dish once per person, so the dish
+          // alone is not a unique key.
+          <li key={`${i.itemId}|${i.participant ?? ''}`}>
             {i.quantity} × {c.dish(i.name)}
+            {i.participant && <span className="ml-2 text-stone-500">· {i.participant}</span>}
           </li>
         ))}
       </ul>

@@ -40,6 +40,9 @@ function Kitchen() {
   // Which card is asking for a delivery code, and what has been typed into it.
   const [confirming, setConfirming] = useState<number | null>(null);
   const [code, setCode] = useState('');
+  // A refused code is shown inside the card that asked for it: on a phone the
+  // page-level message sits far above the card and is easy to miss.
+  const [codeError, setCodeError] = useState('');
   const c = useContent();
   const { data, isLoading, error } = useOrdersQuery(undefined, { pollingInterval: 5000 });
   const [setStatus, { isLoading: saving }] = useSetStatusMutation();
@@ -51,6 +54,7 @@ function Kitchen() {
   /** Moving a card one column to the right is exactly the step the server allows. */
   async function move(order: Order, target: OrderStatus, deliveryCode?: string) {
     setMessage('');
+    setCodeError('');
     if (NEXT[order.status]?.to !== target) {
       const column = COLUMNS.find((c) => c.status === NEXT[order.status]?.to);
       setMessage(t('kitchen.onlyNext', { id: order.id, column: column ? t(column.title) : '—' }));
@@ -61,7 +65,8 @@ function Kitchen() {
       setConfirming(null);
       setCode('');
     } catch (e) {
-      setMessage(`#${order.id}: ${translateError(e, t)}`);
+      if (deliveryCode !== undefined) setCodeError(translateError(e, t));
+      else setMessage(`#${order.id}: ${translateError(e, t)}`);
     }
   }
 
@@ -77,6 +82,7 @@ function Kitchen() {
     if (!step) return;
     if (step.to === 'DELIVERED') {
       setMessage('');
+      setCodeError('');
       setConfirming(order.id);
       setCode('');
       return;
@@ -222,6 +228,11 @@ function Kitchen() {
                           onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, ''))}
                         />
                         <p className="mt-1 text-xs text-stone-600">{t('confirm.enterHint')}</p>
+                        {codeError && (
+                          <p role="alert" className="mt-2 rounded-md border border-red-300 bg-red-50 p-2 text-sm text-red-800">
+                            {codeError}
+                          </p>
+                        )}
                         <div className="mt-2 flex gap-2">
                           <button className="btn-primary flex-1" disabled={saving || code.length !== 4}>
                             {t('confirm.submit')}
@@ -232,6 +243,7 @@ function Kitchen() {
                             onClick={() => {
                               setConfirming(null);
                               setCode('');
+                              setCodeError('');
                             }}
                           >
                             {t('common.cancel')}
