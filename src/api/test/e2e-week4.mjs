@@ -251,6 +251,13 @@ await check('the same dish for two people is two lines, not one', async () => {
   assert.equal(created.status, 201, JSON.stringify(created.data));
   assert.equal(created.data.order.items.length, 2);
   assert.equal(created.data.order.totalTiyn, rice.priceTiyn * 2);
+
+  // Repeating it must ask for both portions: the cart is keyed by dish, so two
+  // rows for one dish used to overwrite each other and leave one rice bowl.
+  const again = await host.call('GET', `/orders/${created.data.order.id}/repeat`);
+  assert.equal(again.status, 200, JSON.stringify(again.data));
+  assert.deepEqual(again.data.items, [{ itemId: rice.id, quantity: 2 }]);
+  assert.equal(again.data.totalTiyn, rice.priceTiyn * 2);
 });
 
 await check('a group order with a stranger, one person, or an unassigned dish is refused (400)', async () => {

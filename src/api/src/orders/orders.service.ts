@@ -154,12 +154,18 @@ export class OrdersService {
       throw new ForbiddenException({ code: 'ownership_denied', message: 'You can repeat only your own orders.' });
     }
 
+    // One row per dish. A group order stores the same dish once per person
+    // ("one rice bowl for Alice, one for Bob"), and the cart is keyed by dish,
+    // so without summing here the second row overwrote the first and the
+    // repeated cart came out one portion short.
     const { rows } = await this.db.pool.query(
-      `SELECT oi.item_id AS "itemId", oi.quantity, oi.unit_price_tiyn AS "paidPriceTiyn",
+      `SELECT oi.item_id AS "itemId", SUM(oi.quantity)::int AS quantity,
+              MAX(oi.unit_price_tiyn) AS "paidPriceTiyn",
               m.name, m.available, m.price_tiyn AS "priceTiyn"
        FROM order_items oi
        LEFT JOIN menu_items m ON m.id = oi.item_id
        WHERE oi.order_id = $1
+       GROUP BY oi.item_id, m.name, m.available, m.price_tiyn
        ORDER BY oi.item_id`,
       [orderId],
     );
