@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Lecture time | Friday 13:00–16:00 |
-| Group number and name | Friday 13:00–16:00 lecture group |
-| Team number | 45 |
+| Lecture time | Friday 13:00–16:00 (FRI 13-16) |
+| Group number and name | FRI 13-16 |
+| Team number | 5 |
 | Project name | Food Delivery System |
 | Live demo | https://food-delivery-841j.onrender.com (free plan: the first visit after a pause can take up to a minute) |
 
