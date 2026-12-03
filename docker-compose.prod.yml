@@ -33,7 +33,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: apps/api/Dockerfile
+      dockerfile: src/api/Dockerfile
     environment:
       NODE_ENV: production
       PORT: 3001
@@ -51,7 +51,7 @@ services:
   web:
     build:
       context: .
-      dockerfile: apps/web/Dockerfile
+      dockerfile: src/web/Dockerfile
     environment:
       NODE_ENV: production
       API_URL: http://api:3001

@@ -1,130 +1,136 @@
 # Food Delivery System
 
-Монорепо: **NestJS + PostgreSQL** (API) и **Next.js + React + TypeScript + Redux Toolkit (RTK Query) + Tailwind** (веб).
-Один ресторан, заказ с оплатой-симуляцией, роли (клиент / кухня / бухгалтер / администратор). Деньги ненастоящие, данные синтетические.
-
-> Вторая итерация — drag and drop, бонусы, отзывы, админ-панель и защита входа — описана в [readme2.md](readme2.md).
-> Третья — языки, мобильная вёрстка, профиль, сброс пароля, блокировка по IP, поиск и повтор заказов,
-> новые отчёты и запуск на сервере — в [readme3.md](readme3.md).
-> Четвёртая — поиск блюда по калориям и составу, советы по питанию, групповой заказ, код подтверждения
-> доставки, график для бухгалтерии, тёмная тема, скелетоны и миграции — в [readme4.md](readme4.md).
-> Требования: [docs/requirements-report.md](docs/requirements-report.md). Тесты: [docs/test-report.md](docs/test-report.md).
-
-```
-food-delivery/
-├─ apps/
-│  ├─ api/   NestJS: auth, меню, заказы, отчёты · sql/schema.sql · test/
-│  └─ web/   Next.js: меню, регистрация, checkout, кухня, учёт
-├─ docker-compose.yml   PostgreSQL 16
-└─ package.json         npm workspaces
-```
-
-## Порты
-
-| Что | Адрес |
+| | |
 |---|---|
-| Сайт (Next.js) | http://localhost:3000 |
-| API (NestJS) | http://localhost:3001/api |
-| PostgreSQL (Docker) | `localhost:5433` (внутри контейнера 5432) |
+| Lecture time | `TBD — e.g. Mon (5-7)` |
+| Group number and name | `TBD` |
+| Team number | 45 |
+| Project name | Food Delivery System |
+| Live demo | `TBD after the first Render deploy` (see [Deployment](#deployment)) |
 
-Браузер обращается только к сайту на 3000. Next.js сам перенаправляет `/api/*` на API (3001), поэтому cookie остаются first-party и CORS не нужен.
+| Student ID | GitHub username | My contribution |
+|---|---|---|
+| 24B030317 | [ttaermy](https://github.com/ttaermy) | Requirements report and summary rating; language as a registration field, repeat order, search and filters in order history; group order with a split bill, order page after checkout, nutrition advice |
+| 24B031633 | [alpewa19](https://github.com/alpewa19) | Frontend: first web client (menu, register, checkout, orders); drag and drop, bonus page, feedback form and admin panel UI; three languages, mobile layout, profile page; dish search by calories and ingredients, skeletons and empty states, dark theme; Docker build fix, group-order fix, deployment and end-term documentation |
+| 24B031640 | [dmshsh](https://github.com/dmshsh) | Backend and database: NestJS API, PostgreSQL schema, tables and endpoints for drag and drop, bonuses, feedback and admin panel; reports with CSV, health endpoint, Docker images and production compose; accounting chart and numbered SQL migrations |
+| 24B031827 | `TBD` | Security: sign-in attempt limit and account lock, security journal; password reset and change, IP blocking with the admin "Addresses" tab; four-digit delivery confirmation code |
+| 24B031859 | [kussan000](https://github.com/kussan000) | Testing: unit, database and end-to-end tests and the test report; uniqueness rules for email, phone and dish name; concurrency tests that found and fixed three bugs |
 
-Состояние сервера: `GET /api/health` (отвечает только когда доступна база) и `GET /api/health/live`.
+Contributions follow the weekly task tables of the team (see [docs/iterations](docs/iterations)).
 
-Схема описана нумерованными миграциями в `apps/api/sql/migrations/`; они применяются при старте API
-или отдельно командой `npm run db:migrate -w apps/api`.
+## What the system does
 
-## Запуск (3 терминала, нужен Node 22+ и Docker)
+An online ordering system for one restaurant (a campus canteen). A customer browses the menu, filters
+dishes by calories, budget and ingredients, builds a cart (alone or as a group with a split bill),
+pays through a simulated payment step and follows the order until delivery. The kitchen moves orders
+through their statuses, the accountant sees reports and a chart, and the administrator manages the
+menu, users and security. Money is not real and all data is synthetic.
 
-```sh
-npm install                 # один раз, в корне
+Roles: **customer**, **kitchen**, **accountant**, **administrator**.
 
-npm run db:up               # 1) PostgreSQL в Docker на порту 5433 (user/pass/db: food / food / food_delivery)
-npm run dev:api             # 2) API на http://localhost:3001  (схема и демо-данные создаются сами)
-npm run dev:web             # 3) сайт на http://localhost:3000
+Stack: Next.js 14 + React + TypeScript + Redux Toolkit + Tailwind (website), NestJS 10 (API),
+PostgreSQL 16, Docker.
+
+```
+.
+├─ src/
+│  ├─ api/        NestJS API: auth, menu, orders, payments, reports, admin, security
+│  │  ├─ sql/migrations/   numbered SQL migrations, applied at start-up
+│  │  └─ test/             unit, database and end-to-end tests
+│  └─ web/        Next.js website (pages in src/web/src/app)
+├─ seed/          demo data (users, customers, menu) loaded into an empty database
+├─ docs/          aim and objectives, competitors, SWOT, diagrams, requirements and test reports
+├─ scripts/       start script for the single-container deployment
+├─ Dockerfile     single container for hosting (Render)
+├─ render.yaml    Render Blueprint: database + web service
+├─ docker-compose.yml       PostgreSQL for development
+├─ docker-compose.prod.yml  three containers (db, api, web) for your own server
+├─ .env.example   environment variables (no real values)
+└─ AI_USAGE.md    how AI tools were used and what we checked
 ```
 
-Docker-база проброшена на **5433**, а не на 5432, чтобы не конфликтовать с локально установленным PostgreSQL. Если на 5432 работает другой сервер, `localhost:5432` попадёт в него, и появится ошибка `password authentication failed for user "food"`.
+## Demo components
 
-Свой PostgreSQL вместо Docker: создайте пустую базу и укажите её адрес, таблицы API создаст при старте:
+| Component | Status | Where |
+|---|---|---|
+| 5+ functions | Works | Registration and sign-in; menu with cart; checkout with simulated payment and retry without duplicates; kitchen board with drag and drop; group order with split bill; bonus points; reviews; delivery confirmation code; password reset; reports with CSV and a chart |
+| Multi-language | Works | English, Russian and Kazakh on every page, chosen at registration and saved in the account: [`src/web/src/i18n`](src/web/src/i18n) |
+| Search | Works | Menu search by ingredient, calorie limit, budget and labels ([`src/web/src/app/page.tsx`](src/web/src/app/page.tsx), `GET /api/menu?search=…`); order history search by dish, address, comment and number with status and date filters ([`src/web/src/app/orders/page.tsx`](src/web/src/app/orders/page.tsx)) |
+| Admin panel | Works | `/admin`: overview, menu editor with drag and drop and nutrition, users and roles, security journal, blocked addresses, reviews: [`src/web/src/app/admin`](src/web/src/app/admin), [`src/api/src/admin`](src/api/src/admin) |
+
+## How to run
+
+You need **Node.js 22+** and **Docker** (Docker Desktop on macOS/Windows).
+
+### Option 1 — everything in Docker (closest to a server)
 
 ```sh
-DATABASE_URL=postgres://user:pass@localhost:5432/dbname npm run dev:api
+cp .env.example .env                     # then put a long random JWT_SECRET into .env:
+openssl rand -base64 48                  # copy the output into JWT_SECRET=
+docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-Переменные окружения API (см. `apps/api/.env.example`): `DATABASE_URL`, `JWT_SECRET`, `PORT` (по умолчанию 3001). У сайта есть `API_URL`, по умолчанию `http://localhost:3001`.
+Open http://localhost:3000. Stop with `docker compose -f docker-compose.prod.yml down`
+(add `-v` to delete the database and start again from the demo data).
 
-Для показа используйте `dev`-режим (в `npm start` cookie помечается Secure, а Safari не принимает такие cookie на http://localhost).
+### Option 2 — development (three terminals)
 
-### Демо-аккаунты (пароль у всех `StudentDemo123!`)
+```sh
+npm install           # once, in the repository root
+npm run db:up         # PostgreSQL in Docker on port 5433
+npm run dev:api       # API on http://localhost:3001 — applies migrations and loads seed/ on first start
+npm run dev:web       # website on http://localhost:3000
+```
 
-| Роль | Email |
+The API reads `src/api/.env` if you need to change defaults (see `src/api/.env.example`).
+
+### Demo accounts
+
+Password for every demo account: `StudentDemo123!` (demo data only, not a real password).
+
+| Role | Email |
 |---|---|
-| Клиент | `alice@example.test`, `bob@example.test` |
-| Кухня | `kitchen@example.test` |
-| Бухгалтер | `accounts@example.test` |
-| Администратор | `admin@example.test` |
+| Customer | `alice@example.test`, `bob@example.test` |
+| Kitchen | `kitchen@example.test` |
+| Accountant | `accounts@example.test` |
+| Administrator | `admin@example.test` |
 
-Регистрация на сайте создаёт только клиента. Роль из запроса игнорируется.
+Registration on the site always creates a customer.
 
-## Страницы
-
-| Путь | Кто | Что |
-|---|---|---|
-| `/` | все | меню, поиск по калориям, бюджету и составу, добавление в корзину |
-| `/register`, `/login` | гость | регистрация клиента, вход |
-| `/checkout` | клиент | позиции, сумма, адрес, «как можно скорее» или время, комментарий; затем оплата-симуляция с таймером 2 минуты |
-| `/orders` | клиент | свои заказы, поиск и фильтры, повтор заказа, отзывы |
-| `/orders/[id]` | клиент | один заказ: ход, код получения, сплит на компанию, КБЖУ |
-| `/kitchen` | кухня | оплаченные заказы без цен и адреса, перевод на следующий шаг (кнопкой или перетаскиванием) |
-| `/accounting` | бухгалтер, админ | график и четыре отчёта: заказы, по дням, по блюдам, по клиентам; выгрузка CSV |
-| `/bonus` | клиент | баланс бонусных баллов, история начислений и списаний |
-| `/profile` | все вошедшие | имя, телефон, адрес, язык сайта, смена пароля |
-| `/forgot-password`, `/reset-password` | гость | запрос ссылки сброса и установка нового пароля |
-| `/admin` | администратор | обзор, меню (drag and drop, КБЖУ), пользователи, журнал безопасности, адреса, отзывы |
-
-## Как это устроено
-
-- **Поток данных:** браузер → Next.js (`/api/*` проксируется на NestJS, всё с одного origin) → NestJS → PostgreSQL.
-- **Вход:** JWT в httpOnly-cookie, `SameSite=Strict` (CSRF-защита без токенов), пароли в bcrypt.
-- **Заказ:** `POST /api/orders` в одной транзакции пишет заказ и позиции. Цены берутся из таблицы меню на сервере, браузер их не присылает. Цена фиксируется в `order_items.unit_price_tiyn`. Деньги хранятся целыми тиынами.
-- **Повторы без дублей:** у одного намеренного заказа один `attemptId`. `UNIQUE(customer_id, attempt_id)` + `ON CONFLICT DO NOTHING` дают один заказ при любом числе повторов. Тот же `attemptId` с другим составом даёт 409. Пока попытка не завершена, форма заморожена, а `attemptId` лежит в sessionStorage и переживает перезагрузку страницы.
-- **Платёж-симуляция:** один платёж на заказ (`payment_attempts.order_id UNIQUE`). Повторный checkout возвращает сохранённый результат и не платит второй раз. Кнопки на странице оплаты: **Approve**, **Reject**, **Simulate time limit**, **Approve, then lose the confirmation**. Последняя сохраняет платёж, но отвечает 503, затем Retry возвращает тот же заказ.
-- **Лимит времени:** 120 секунд с создания заказа. Просроченный `PENDING` становится `EXPIRED` с платежом `TIMEOUT`, даже если «Approve» нажат слишком поздно.
-- **Статусы:** `PENDING → CONFIRMED | PAYMENT_REJECTED | EXPIRED | CANCELLED`, `CONFIRMED → PREPARING → READY → DELIVERED`. Вернуть подтверждённый заказ в `PENDING` или пропустить шаг нельзя (HTTP 409). Правило проверяется трижды: фронт (кнопки), сервис (`isKitchenStep`), триггер БД (отказывает даже при прямом `UPDATE`).
-- **Роли:** клиент видит только свои заказы (чужой даёт 403), кухня видит только оплаченные заказы без цен и адреса, менять статус может только кухня, отчёты доступны только бухгалтеру.
-- **Учёт:** суммы считаются по ценам, сохранённым в заказе. В «approved total» входят только оплаченные заказы, rejected и expired не входят.
-- **История:** каждая смена статуса пишется в `order_events` (кто, откуда, куда, когда).
-
-### Эндпоинты
-
-| Метод и путь | Роль | |
-|---|---|---|
-| `POST /api/auth/register`, `/login`, `/logout`, `GET /api/auth/me` | — | |
-| `GET /api/menu` | все | |
-| `GET /api/orders?status=` | клиент (свои), кухня (оплаченные) | |
-| `POST /api/orders` | клиент | создать (идемпотентно по `attemptId`) |
-| `GET /api/orders/:id` | клиент (свой), кухня | |
-| `POST /api/orders/:id/checkout` | клиент | `{ outcome: success \| rejected \| timeout \| lost_reply }` |
-| `PATCH /api/orders/:id/status` | кухня | `{ status }`, только следующий шаг |
-| `GET /api/reports?status=`, `GET /api/reports/export.csv` | бухгалтер | |
-
-## Тесты
+### Tests
 
 ```sh
-# логика и валидация + правила БД на реальном PostgreSQL (110 тестов)
-DATABASE_URL=postgres://food:food@localhost:5433/food_delivery npm test
-
-# сквозные проверки по HTTP (109 сценариев), API должен быть запущен: npm run dev:api
-npm run test:e2e
+npm run db:migrate -w src/api                                           # with DATABASE_URL set
+DATABASE_URL=postgres://food:food@localhost:5433/food_delivery npm test  # 110 unit and database tests
+npm run test:e2e                                                        # 109 end-to-end checks, API must be running
+npm test -w src/web                                                     # 4 cart tests for the website
 ```
 
-Без `DATABASE_URL` команда `npm test` пропускает тесты базы. Тест `db-rules` сравнивает триггер PostgreSQL с `domain/status.ts` по всем 64 парам статусов.
+The database tests expect a migrated database with the demo data (start the API once).
+Details: [docs/test-report.md](docs/test-report.md).
 
-`test:e2e` проверяет: меню для гостя, вход всех ролей, создание заказа и серверный расчёт суммы, повтор без дубля, конфликт попытки, валидацию корзины, доступ по ролям, оплату, отказ, лимит времени, потерянный ответ, правила статусов, вид кухни, отчёты и регистрацию — а затем, во втором наборе, админ-панель, порядок меню, бонусы, отзывы и блокировку входа. Полный разбор — в [docs/test-report.md](docs/test-report.md).
+## Deployment
 
-## Ограничения
+The repository contains a [Render Blueprint](render.yaml): a free PostgreSQL database and one web
+service built from the root [`Dockerfile`](Dockerfile), where the API and the website run in one
+container. Render redeploys on every push to `main`. `JWT_SECRET` is generated by Render and is not
+stored in the repository.
 
-Один ресторан, симуляция оплаты (нет банка и карт), без реальной доставки и курьеров. Ограничение попыток входа, блокировка по IP и сборка для сервера добавлены во второй и третьей итерациях
-(`docker-compose.prod.yml`). Для публичного запуска остаются HTTPS перед сайтом, настоящий почтовый сервер
-для ссылок сброса пароля и внешний аудит безопасности.
+Free-plan limits: the service sleeps after about 15 minutes without visits (the first request then
+takes up to a minute), and the free database expires 30 days after it is created.
+
+## Documents
+
+- [Aim and objectives](docs/aim-and-objectives.md)
+- [Competitor analysis](docs/competitor-analysis.md)
+- [SWOT](docs/swot.md)
+- [Use-case diagram](docs/diagrams/use-case.md) · [ER diagram](docs/diagrams/er-diagram.md) · [Architecture](docs/diagrams/architecture.md)
+- [Requirements report](docs/requirements-report.md) · [Test report](docs/test-report.md)
+- Weekly iterations: [2](docs/iterations/readme2.md), [3](docs/iterations/readme3.md), [4](docs/iterations/readme4.md)
+- [AI usage](AI_USAGE.md)
+
+## Known limits
+
+One restaurant; payment is a simulation; no real couriers. Reset links are written to the server log
+because there is no mail server. For public use the system would still need a real mail service and an
+external security review.

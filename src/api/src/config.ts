@@ -43,7 +43,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     problems.push('JWT_SECRET must be at least 32 characters in production.');
   }
 
-  const siteUrl = env.SITE_URL ?? 'http://localhost:3000';
+  // Render sets RENDER_EXTERNAL_URL to the public address of the service.
+  const siteUrl = env.SITE_URL ?? env.RENDER_EXTERNAL_URL ?? 'http://localhost:3000';
 
   if (problems.length) {
     throw new ConfigError(`The server cannot start:\n  - ${problems.join('\n  - ')}`);

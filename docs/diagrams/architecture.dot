@@ -1,0 +1,12 @@
+digraph ARCH { graph [rankdir=LR, fontname="Helvetica", pad=0.3, nodesep=0.5, ranksep=0.8];
+node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=9];
+browser [label="Browser\n(customer, kitchen,\naccountant, admin)", fillcolor="#eeeeee"];
+web [label="Website — Next.js 14\nReact, Redux Toolkit,\nTailwind, 3 languages\nsrc/web", fillcolor="#d9ead3"];
+api [label="API — NestJS 10\nauth (JWT cookie), orders,\npayments, reports, admin\nsrc/api", fillcolor="#cfe2f3"];
+db [label="PostgreSQL 16\nnumbered migrations,\ntriggers, constraints", shape=cylinder, fillcolor="#fff2cc"];
+seed [label="seed/demo-data.json", shape=note, fillcolor="#ffffff"];
+browser -> web [label="HTTPS, pages + /api/*"];
+web -> api [label="proxy /api/* (same origin,\nhttpOnly cookie)"];
+api -> db [label="SQL (pg)"];
+seed -> api [label="first start", style=dashed];
+}

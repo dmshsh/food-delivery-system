@@ -1,5 +1,23 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { Pool } from 'pg';
 import * as bcrypt from 'bcryptjs';
+
+/** The demo records live in seed/demo-data.json at the repository root. */
+interface DemoData {
+  users: { email: string; fullName: string; role: string }[];
+  customers: { email: string; phone: string; address: string; bonusPoints: number }[];
+  menu: {
+    name: string; category: string; priceTiyn: number; description: string;
+    kcal: number; protein: number; fat: number; carbs: number; ingredients: string; tags: string[];
+  }[];
+}
+
+function loadDemoData(): DemoData {
+  // src/api/{src,dist}/db -> repository root. SEED_DIR overrides it (the Docker image sets it).
+  const dir = process.env.SEED_DIR ?? join(__dirname, '..', '..', '..', '..', 'seed');
+  return JSON.parse(readFileSync(join(dir, 'demo-data.json'), 'utf8')) as DemoData;
+}
 
 export const DEMO_PASSWORD = 'StudentDemo123!';
 
@@ -13,18 +31,13 @@ export async function seedDemoData(pool: Pool): Promise<boolean> {
     return false;
   }
 
+  const demo = loadDemoData();
   const hash = await bcrypt.hash(DEMO_PASSWORD, 10);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     const ids: Record<string, number> = {};
-    for (const [email, name, role] of [
-      ['alice@example.test', 'Alice Student', 'CUSTOMER'],
-      ['bob@example.test', 'Bob Student', 'CUSTOMER'],
-      ['kitchen@example.test', 'Restaurant staff', 'KITCHEN'],
-      ['accounts@example.test', 'Order accountant', 'ACCOUNTANT'],
-      ['admin@example.test', 'System administrator', 'ADMIN'],
-    ]) {
+    for (const { email, fullName: name, role } of demo.users) {
       const r = await client.query(
         'INSERT INTO users(email, password_hash, full_name, role) VALUES ($1,$2,$3,$4) RETURNING id',
         [email, hash, name, role],
@@ -32,10 +45,7 @@ export async function seedDemoData(pool: Pool): Promise<boolean> {
       ids[email] = r.rows[0].id;
     }
     const customers: Record<string, number> = {};
-    for (const [email, phone, address, points] of [
-      ['alice@example.test', '+77000000001', 'Campus entrance A', 120],
-      ['bob@example.test', '+77000000002', 'Campus entrance B', 0],
-    ] as const) {
+    for (const { email, phone, address, bonusPoints: points } of demo.customers) {
       const r = await client.query(
         'INSERT INTO customers(user_id, phone, address, bonus_points) VALUES ($1,$2,$3,$4) RETURNING id',
         [ids[email], phone, address, points],
@@ -47,56 +57,13 @@ export async function seedDemoData(pool: Pool): Promise<boolean> {
     // synthetic but plausible for one portion.
     const menu: Record<string, number> = {};
     let position = 0;
-    for (const dish of [
-      {
-        name: 'Rice bowl', category: 'Meals', price: 180000,
-        description: 'Warm rice, seasonal vegetables and a sesame dressing.',
-        kcal: 520, protein: 14, fat: 16, carbs: 78,
-        ingredients: 'rice, seasonal vegetables, sesame dressing, soy sauce',
-        tags: ['vegetarian', 'dairy-free'],
-      },
-      {
-        name: 'Chicken wrap', category: 'Meals', price: 150000,
-        description: 'Grilled chicken, crunchy greens and a soft tortilla.',
-        kcal: 610, protein: 32, fat: 24, carbs: 62,
-        ingredients: 'wheat tortilla, grilled chicken, lettuce, tomato, yoghurt sauce',
-        tags: ['halal'],
-      },
-      {
-        name: 'Vegetable soup', category: 'Meals', price: 120000,
-        description: 'A light broth with potatoes, carrots and herbs.',
-        kcal: 180, protein: 5, fat: 4, carbs: 30,
-        ingredients: 'potato, carrot, onion, herbs, vegetable broth',
-        tags: ['vegetarian', 'vegan', 'dairy-free', 'gluten-free'],
-      },
-      {
-        name: 'Lemon tea', category: 'Drinks', price: 60000,
-        description: 'Black tea with lemon. Served warm.',
-        kcal: 45, protein: 0, fat: 0, carbs: 11,
-        ingredients: 'black tea, lemon, sugar',
-        tags: ['vegetarian', 'vegan', 'dairy-free', 'gluten-free'],
-      },
-      {
-        name: 'Apple juice', category: 'Drinks', price: 70000,
-        description: 'A 250 ml bottle of apple juice.',
-        kcal: 115, protein: 0.5, fat: 0, carbs: 28,
-        ingredients: 'apple juice',
-        tags: ['vegetarian', 'vegan', 'dairy-free', 'gluten-free'],
-      },
-      {
-        name: 'Oat cookie', category: 'Extras', price: 45000,
-        description: 'A small oat cookie for the end of lunch.',
-        kcal: 160, protein: 3, fat: 7, carbs: 22,
-        ingredients: 'oats, butter, sugar, hazelnuts',
-        tags: ['vegetarian', 'contains-nuts'],
-      },
-    ] as const) {
+    for (const dish of demo.menu) {
       const r = await client.query(
         `INSERT INTO menu_items(name, description, category, price_tiyn, sort_order,
                                 calories_kcal, protein_g, fat_g, carbs_g, ingredients, tags)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
         [
-          dish.name, dish.description, dish.category, dish.price, position++,
+          dish.name, dish.description, dish.category, dish.priceTiyn, position++,
           dish.kcal, dish.protein, dish.fat, dish.carbs, dish.ingredients, [...dish.tags],
         ],
       );

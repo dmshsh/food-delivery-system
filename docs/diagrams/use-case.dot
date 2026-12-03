@@ -1,0 +1,26 @@
+digraph UC { graph [rankdir=LR, fontname="Helvetica", nodesep=0.25, ranksep=1.1, pad=0.3, splines=true];
+node [fontname="Helvetica", fontsize=11]; edge [arrowhead=none, color="#555555"];
+
+guest [shape=box, style="rounded,filled", fillcolor="#eeeeee", label="Guest"];
+customer [shape=box, style="rounded,filled", fillcolor="#d9ead3", label="Customer"];
+kitchen [shape=box, style="rounded,filled", fillcolor="#fff2cc", label="Kitchen staff"];
+accountant [shape=box, style="rounded,filled", fillcolor="#cfe2f3", label="Accountant"];
+admin [shape=box, style="rounded,filled", fillcolor="#f4cccc", label="Administrator"];
+subgraph cluster_sys { label="Food Delivery System"; fontname="Helvetica-Bold"; style="rounded"; color="#888888";
+ node [shape=ellipse, style=filled, fillcolor="#ffffff"];
+ u1 [label="Browse and search menu"]; u2 [label="Register / sign in"]; u3 [label="Reset password"];
+ u4 [label="Place order and pay\n(simulated)"]; u5 [label="Group order with\nsplit bill"]; u6 [label="Track order,\nshow delivery code"];
+ u7 [label="Repeat order,\nsearch history"]; u8 [label="Use bonus points"]; u9 [label="Leave a review"];
+ u10 [label="Move order to next status\n(drag and drop)"]; u11 [label="Confirm delivery\nwith code"];
+ u12 [label="View reports, chart,\nexport CSV"]; u13 [label="Manage menu"]; u14 [label="Manage users and roles"];
+ u15 [label="Security journal,\nblock IP addresses"]; u16 [label="Reply to reviews"];
+ u17 [label="Change language\nand profile"];
+}
+guest -> u1; guest -> u2; guest -> u3;
+customer -> u1; customer -> u4; customer -> u5; customer -> u6; customer -> u7; customer -> u8; customer -> u9; customer -> u17;
+kitchen -> u10; kitchen -> u11; kitchen -> u17;
+accountant -> u12; accountant -> u17;
+admin -> u12; admin -> u13; admin -> u14; admin -> u15; admin -> u16; admin -> u17;
+u5 -> u4 [style=dashed, arrowhead=vee, label="  «extend»", fontsize=9, fontname="Helvetica"];
+u8 -> u4 [style=dashed, arrowhead=vee, label="  «extend»", fontsize=9, fontname="Helvetica"];
+}

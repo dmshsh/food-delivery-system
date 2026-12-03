@@ -230,7 +230,7 @@ npm run test:e2e                                                           # 15 
 | Сквозные, итерация 4 | 32 | 32 |
 | **Всего** | **219** | **65** |
 
-Разбор каждой проверки — в [docs/test-report.md](docs/test-report.md).
+Разбор каждой проверки — в [docs/test-report.md](../test-report.md).
 
 ### Что нашли тесты
 

@@ -1,0 +1,141 @@
+{
+  "_note": "Synthetic demo data. Loaded by src/api/src/db/seed.ts when the database has no users yet. Every demo account uses the password printed in README.md.",
+  "users": [
+    {
+      "email": "alice@example.test",
+      "fullName": "Alice Student",
+      "role": "CUSTOMER"
+    },
+    {
+      "email": "bob@example.test",
+      "fullName": "Bob Student",
+      "role": "CUSTOMER"
+    },
+    {
+      "email": "kitchen@example.test",
+      "fullName": "Restaurant staff",
+      "role": "KITCHEN"
+    },
+    {
+      "email": "accounts@example.test",
+      "fullName": "Order accountant",
+      "role": "ACCOUNTANT"
+    },
+    {
+      "email": "admin@example.test",
+      "fullName": "System administrator",
+      "role": "ADMIN"
+    }
+  ],
+  "customers": [
+    {
+      "email": "alice@example.test",
+      "phone": "+77000000001",
+      "address": "Campus entrance A",
+      "bonusPoints": 120
+    },
+    {
+      "email": "bob@example.test",
+      "phone": "+77000000002",
+      "address": "Campus entrance B",
+      "bonusPoints": 0
+    }
+  ],
+  "menu": [
+    {
+      "name": "Rice bowl",
+      "category": "Meals",
+      "priceTiyn": 180000,
+      "description": "Warm rice, seasonal vegetables and a sesame dressing.",
+      "kcal": 520,
+      "protein": 14,
+      "fat": 16,
+      "carbs": 78,
+      "ingredients": "rice, seasonal vegetables, sesame dressing, soy sauce",
+      "tags": [
+        "vegetarian",
+        "dairy-free"
+      ]
+    },
+    {
+      "name": "Chicken wrap",
+      "category": "Meals",
+      "priceTiyn": 150000,
+      "description": "Grilled chicken, crunchy greens and a soft tortilla.",
+      "kcal": 610,
+      "protein": 32,
+      "fat": 24,
+      "carbs": 62,
+      "ingredients": "wheat tortilla, grilled chicken, lettuce, tomato, yoghurt sauce",
+      "tags": [
+        "halal"
+      ]
+    },
+    {
+      "name": "Vegetable soup",
+      "category": "Meals",
+      "priceTiyn": 120000,
+      "description": "A light broth with potatoes, carrots and herbs.",
+      "kcal": 180,
+      "protein": 5,
+      "fat": 4,
+      "carbs": 30,
+      "ingredients": "potato, carrot, onion, herbs, vegetable broth",
+      "tags": [
+        "vegetarian",
+        "vegan",
+        "dairy-free",
+        "gluten-free"
+      ]
+    },
+    {
+      "name": "Lemon tea",
+      "category": "Drinks",
+      "priceTiyn": 60000,
+      "description": "Black tea with lemon. Served warm.",
+      "kcal": 45,
+      "protein": 0,
+      "fat": 0,
+      "carbs": 11,
+      "ingredients": "black tea, lemon, sugar",
+      "tags": [
+        "vegetarian",
+        "vegan",
+        "dairy-free",
+        "gluten-free"
+      ]
+    },
+    {
+      "name": "Apple juice",
+      "category": "Drinks",
+      "priceTiyn": 70000,
+      "description": "A 250 ml bottle of apple juice.",
+      "kcal": 115,
+      "protein": 0.5,
+      "fat": 0,
+      "carbs": 28,
+      "ingredients": "apple juice",
+      "tags": [
+        "vegetarian",
+        "vegan",
+        "dairy-free",
+        "gluten-free"
+      ]
+    },
+    {
+      "name": "Oat cookie",
+      "category": "Extras",
+      "priceTiyn": 45000,
+      "description": "A small oat cookie for the end of lunch.",
+      "kcal": 160,
+      "protein": 3,
+      "fat": 7,
+      "carbs": 22,
+      "ingredients": "oats, butter, sugar, hazelnuts",
+      "tags": [
+        "vegetarian",
+        "contains-nuts"
+      ]
+    }
+  ]
+}
