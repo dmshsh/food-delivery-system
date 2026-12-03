@@ -1,6 +1,6 @@
 # Render Blueprint: a free PostgreSQL database and one web service built from
-# the root Dockerfile (API + website in one container). Render redeploys on
-# every push to main.
+# the root Dockerfile (API + website in one container). Created from the public
+# repository, so new commits are deployed with Manual Deploy in the dashboard.
 #
 # Free-plan limits worth knowing before a demo: the service sleeps after about
 # 15 minutes without traffic and the first request then takes up to a minute;
