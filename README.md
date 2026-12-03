@@ -13,7 +13,7 @@
 | 24B030317 | [ttaermy](https://github.com/ttaermy) | Requirements report and summary rating; language as a registration field, repeat order, search and filters in order history; group order with a split bill, order page after checkout, nutrition advice |
 | 24B031633 | [alpewa19](https://github.com/alpewa19) | Frontend: first web client (menu, register, checkout, orders); drag and drop, bonus page, feedback form and admin panel UI; three languages, mobile layout, profile page; dish search by calories and ingredients, skeletons and empty states, dark theme; Docker build fix, group-order fix, deployment and end-term documentation |
 | 24B031640 | [dmshsh](https://github.com/dmshsh) | Backend and database: NestJS API, PostgreSQL schema, tables and endpoints for drag and drop, bonuses, feedback and admin panel; reports with CSV, health endpoint, Docker images and production compose; accounting chart and numbered SQL migrations |
-| 24B031827 | `TBD` | Security: sign-in attempt limit and account lock, security journal; password reset and change, IP blocking with the admin "Addresses" tab; four-digit delivery confirmation code |
+| 24B031827 | [aljax1](https://github.com/aljax1) | Security: sign-in attempt limit and account lock, security journal; password reset and change, IP blocking with the admin "Addresses" tab; four-digit delivery confirmation code |
 | 24B031859 | [kussan000](https://github.com/kussan000) | Testing: unit, database and end-to-end tests and the test report; uniqueness rules for email, phone and dish name; concurrency tests that found and fixed three bugs |
 
 Contributions follow the weekly task tables of the team (see [docs/iterations](docs/iterations)).
