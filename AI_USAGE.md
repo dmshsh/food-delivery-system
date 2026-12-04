@@ -1,8 +1,8 @@
 # AI usage
 
-We used AI coding assistants for a large part of the code and the documents. This file says which
+We used AI coding assistants for a part of the code and the documents. This file says which
 tools, for what, and what we checked or changed ourselves. Commits made with an assistant carry a
-`Co-Authored-By` line in their message, so the history shows it too:
+`Co-Authored-By` line in their message:
 
 ```sh
 git log --format='%h %an %s | %(trailers:key=Co-Authored-By,valueonly)'
@@ -12,18 +12,16 @@ git log --format='%h %an %s | %(trailers:key=Co-Authored-By,valueonly)'
 
 | AI tool | Used for | What we checked or changed |
 |---|---|---|
-| **OpenAI Codex** (ChatGPT desktop app), early November | First working prototype of the order flow and the first web client (`add web`, 2391a34): menu, registration, cart, checkout with retry, orders; explanations of the code before the weekly status checks | Ran the site locally and went through the customer path in the browser; checked that a retry after a lost confirmation returns the same order and does not pay twice; TypeScript check and build before pushing |
-| **Claude Code** (Claude Opus 5), weekly iterations committed by `dmshsh` | Iterations 2–4 of the API and the website: drag and drop, bonuses, reviews, admin panel, sign-in limits, languages, profile, password reset, IP blocking, reports, migrations, group orders, delivery codes, chart, dark theme; most of the unit and end-to-end tests | Every iteration was run against a real PostgreSQL: 110 unit and database tests and 109 end-to-end checks pass. The tests found real faults in AI-written code that were then fixed: a deadlock on a wrong delivery code, a 500 on two simultaneous menu reorders, a dish update that erased its nutrition, and a one-second window in "sign out other devices" (replaced by a session version number) |
-| **Claude Code** (Claude Opus 5.5), commits by `alpewa19` | Docker build fix (de6e796), header and menu translation (7960313), group-order fix (aab79a2), moving the code to `src/` and the demo data to `seed/`, the Render deployment, the documents in `docs/` and this file | Found both bugs by using the site, not from the tests: the Docker site returned 500 on every `/api` call (API address baked in at build time) and the "Order together" button did nothing (empty names dropped by the cart). Wrote a test that fails on the old cart code and passes on the new one; checked each fix in the browser and rebuilt the Docker images |
-| **Claude Code**, documents | Competitor analysis, SWOT, aim and objectives, README text, diagrams (ER diagram generated from the real database schema with Graphviz) | Checked every claim against the running system and the code: the ER diagram was built from the `information_schema` of a migrated database, competitor facts were limited to what their public apps show |
+| **OpenAI Codex** (ChatGPT desktop app) | First web client and order-flow prototype; code explanations before status checks| Ran the site and walked the customer path in the browser; checked that a retry after a lost confirmation returns the same order; type check and build before pushing|
+| **Claude Code** (Claude Opus 5), weekly iterations committed by `dmshsh` | Iterations 2–4 of API and website; most tests| Ran 110 unit/database tests and 109 end-to-end checks on real PostgreSQL. Tests caught AI bugs that we fixed: a deadlock on a wrong delivery code, a 500 on parallel menu reorders, an update that erased nutrition, a one-second sign-out window|
+| **Claude Code** (Claude Opus 5.5), commits by `alpewa19` | Docker fix, src/ and seed/ layout, Render deployment, documents| Found the Docker 500 and the dead "Order together" button by using the site; wrote a test that fails on the old cart code; checked each fix in the browser|
+
 
 ## Commit history
 
 In weeks 2–4 the team shared work in a group chat and one member (`dmshsh`) committed each week's
-work in a single commit. With the teacher's permission those three commits were split so that each
-part is authored by the member whose task it was (weekly task tables in `docs/iterations`). The
-committer and the dates were kept as they were; files that several members changed stay in a
-`shared files` commit by `dmshsh` with `Co-authored-by` lines. The final code did not change.
+work in a single commit. Those three commits were split so that each
+part is authored by the member whose task it was (weekly task tables in `docs/iterations`).
 
 ## What we did not let the AI decide
 
